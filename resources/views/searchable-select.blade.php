@@ -37,24 +37,12 @@
         }
     }
 
-    $skipAttrs = ['options', 'option-value', 'option-label', 'placeholder', 'search-placeholder',
+    $skipAttrs = ['options', 'option-value', 'name', 'option-label', 'placeholder', 'search-placeholder',
         'empty-message', 'multiple', 'clearable', 'disabled', 'grouped', 'group-label', 'group-options'];
 @endphp
 
 @once
-<style>
-[x-cloak] {
-    display: none !important;
-}
-.searchable-select-dropdown {
-    padding: 0;
-    color: inherit;
-}
-
-.searchable-select-dropdown:popover-open {
-    display: block;
-}
-</style>
+<style>[x-cloak] { display: none !important; }</style>
 <script>
 (function () {
     if (window.__searchableSelectRegistered) return;
@@ -395,6 +383,16 @@
     data-searchable-labels="{{ json_encode($labelsMap) }}"
     class="relative"
 >
+
+    @if ($name = $attributes->get('name'))
+        @if ($multiple)
+            <template x-for="val in (Array.isArray(selected) ? selected : [])" :key="val">
+                <input type="hidden" name="{{ $name }}[]" :value="val">
+            </template>
+        @else
+            <input type="hidden" name="{{ $name }}" :value="selected ?? ''">
+        @endif
+    @endif
     {{-- Trigger --}}
     <div
         x-ref="trigger"
